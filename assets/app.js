@@ -146,11 +146,22 @@
     var go = c.querySelector(".btn-go");
     var off = c.querySelector(".btn-off");
     if (it.ended || !LINK.test(it.link)) { go.remove(); off.hidden = false; c.classList.add("is-ended"); }
-    else { go.href = it.link; off.remove(); }
+    else { go.href = it.link; off.remove(); track(go, "coupang-" + it.no, it.no + "번 " + it.name); }
     var reel = c.querySelector(".btn-sub");
-    if (REEL.test(it.reel)) reel.href = it.reel; else reel.remove();
+    if (REEL.test(it.reel)) { reel.href = it.reel; track(reel, "reel-" + it.no, it.no + "번 " + it.name); } else reel.remove();
     if (lit && !reduce) c.classList.add("is-lit");
     return c;
+  }
+
+  /* 방문·클릭 카운터(ADR-0007) — 생성기(render.py)와 같은 이름: coupang-<번호> · reel-<번호>. 화면엔 아무것도 안 그린다. */
+  function track(a, name, title) {
+    a.setAttribute("data-goatcounter-click", name);
+    a.setAttribute("data-goatcounter-title", title);
+  }
+
+  function bindCounter() {
+    var gc = window.goatcounter;
+    if (gc && !gc.no_events && typeof gc.bind_events === "function") gc.bind_events();   /* 아직 안 왔으면 count.js 가 올 때 스스로 묶는다 */
   }
 
   function miss(head, sub) {
@@ -169,6 +180,7 @@
     if (state.kind === "hit") {
       stage.classList.add("is-hit");
       result.appendChild(card(state.item, lit));
+      bindCounter();
       if (state.item.ended) {
         var same = items.filter(function (it) { return it.cat === state.item.cat && !it.ended && it !== state.item; });
         if (same.length) result.appendChild(rows("같은 분류의 다른 상품", same.slice(0, 3)));
